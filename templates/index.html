@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentic RAG · Step-Back Retrieval</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AR</div>
+      <div class="brand-text">
+        <h1>Agentic RAG</h1>
+        <p>Step-back retrieval with a transparent agentic loop</p>
+      </div>
+    </div>
+    <div class="model-pills">
+      <span class="pill" title="Chat model">
+        <span class="pill-label">LLM</span>{{ llm_model }}
+      </span>
+      <span class="pill" title="Embedding model">
+        <span class="pill-label">Embeddings</span>{{ embedding_model }}
+      </span>
+      <a class="pill pill-link" href="/apidocs" target="_blank" rel="noopener">API Docs</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ STEP 1: KNOWLEDGE BASE ============ -->
+    <section class="card">
+      <div class="card-head">
+        <span class="step-badge">1</span>
+        <div>
+          <h2>Build the knowledge base</h2>
+          <p class="muted">Upload documents, then watch them get chunked, embedded, and indexed.</p>
+        </div>
+      </div>
+
+      <div class="upload-zone" id="dropZone">
+        <input type="file" id="fileInput" multiple accept=".txt,.md,.pdf" hidden />
+        <div class="upload-inner">
+          <div class="upload-icon">⬆</div>
+          <p><strong>Browse files</strong> or drag &amp; drop here</p>
+          <span class="muted small">Supported: .txt, .md, .pdf</span>
+        </div>
+      </div>
+      <ul class="file-list" id="fileList"></ul>
+
+      <button class="btn btn-primary" id="ingestBtn">
+        <span class="btn-label">Ingest &amp; Build Index</span>
+        <span class="spinner" hidden></span>
+      </button>
+
+      <div class="pipeline" id="ingestPipeline" hidden>
+        <h3 class="pipeline-title">Ingestion pipeline</h3>
+        <ol class="steps" id="ingestSteps"></ol>
+        <div class="result-banner" id="ingestResult" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 2: ASK ============ -->
+    <section class="card">
+      <div class="card-head">
+        <span class="step-badge">2</span>
+        <div>
+          <h2>Ask a question</h2>
+          <p class="muted">See every step of the agentic loop: transform → retrieve → grade → reflect → answer.</p>
+        </div>
+      </div>
+
+      <div class="ask-row">
+        <input
+          type="text"
+          id="questionInput"
+          class="text-input"
+          placeholder="e.g. What is the agentic loop in RAG?"
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" id="askBtn">
+          <span class="btn-label">Ask</span>
+          <span class="spinner" hidden></span>
+        </button>
+      </div>
+
+      <div class="pipeline" id="askPipeline" hidden>
+        <h3 class="pipeline-title">Agentic loop</h3>
+        <ol class="steps" id="askSteps"></ol>
+      </div>
+
+      <div class="answer-block" id="answerBlock" hidden>
+        <h3 class="answer-title">Answer</h3>
+        <div class="answer-body" id="answerText"></div>
+        <div class="sources" id="answerSources"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Agentic-Loop · Flask + FAISS · {{ llm_base_url }}</span>
+  </footer>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

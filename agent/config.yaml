@@ -1,0 +1,54 @@
+# ============================================================
+# Agent Configuration
+# ------------------------------------------------------------
+# Point these at your custom OpenAI-compatible server.
+# Everything the agent needs to talk to your LLM lives here.
+# ============================================================
+
+llm:
+  # Base URL of your OpenAI-compatible server (must end with /v1).
+  # Examples:
+  #   http://localhost:8000/v1        (vLLM / LM Studio / Ollama-openai)
+  #   https://my-server.com/v1
+  base_url: "BASE_URL"
+
+  # The chat/completions model name your server exposes.
+  model: "Llama-3.3-70B-Instruct"
+
+  # API key. Many local servers ignore this, but the client still
+  # needs a non-empty value. Override with env var OPENAI_API_KEY.
+  api_key: "YOUR_API_KEY"
+
+  # Sampling settings used when generating answers.
+  temperature: 0.0
+  max_tokens: 5000
+
+  # Resilience settings. The agentic loop makes many sequential calls, so a
+  # single transient error (429/5xx/timeout) would otherwise fail the whole
+  # request. The SDK retries failed calls with exponential backoff.
+  max_retries: 4
+  # Per-request timeout in seconds.
+  timeout: 60
+
+embeddings:
+  # The embedding model name your server exposes.
+  model: "text-embedding-bge-m3"
+  # Max texts sent per embeddings request. Keep this at or below your
+  # server's maximum allowed batch size (this server caps at 128).
+  batch_size: 64
+
+retrieval:
+  # How many chunks to fetch per retrieval call.
+  top_k: 3
+  # Characters per chunk when splitting documents.
+  chunk_size: 1500
+  # Overlap between consecutive chunks (keeps context across splits).
+  chunk_overlap: 100
+  # Where the FAISS index is saved on disk.
+  index_dir: "storage"
+  # Folder where you drop your knowledge documents (.txt/.md/.pdf).
+  data_dir: "data"
+
+agent:
+  # Maximum number of retrieve->reflect loops before forcing an answer.
+  max_iterations: 3
